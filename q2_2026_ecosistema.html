@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ecosistema · Q2 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..700&family=Hanken+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c1410;
+    --bg2:#0f1a14;
+    --panel:rgba(31,58,46,.42);
+    --panel-edge:rgba(212,184,118,.16);
+    --emerald:#1f8a5b;
+    --emerald-soft:#4fb286;
+    --emerald-glow:rgba(58,150,103,.35);
+    --gold:#d4b876;
+    --gold-bright:#e8cf94;
+    --cream:#f3ecdb;
+    --cream-dim:#c9c2b0;
+    --muted:#8a9b8f;
+    --line:rgba(212,184,118,.12);
+    --ok:#5fb98a;
+    --dev:#d4b876;
+    --next:#7fa8c9;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--cream);
+    font-family:'Hanken Grotesk',sans-serif;
+    line-height:1.55;
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+  /* atmósfera: orb glow + grano */
+  .atmos{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .orb{
+    position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;
+    animation:drift 26s ease-in-out infinite alternate;
+  }
+  .orb.a{width:60vw;height:60vw;top:-18vw;left:-12vw;background:radial-gradient(circle,var(--emerald-glow),transparent 68%)}
+  .orb.b{width:46vw;height:46vw;bottom:-16vw;right:-10vw;background:radial-gradient(circle,rgba(212,184,118,.14),transparent 70%);animation-duration:32s}
+  .orb.c{width:34vw;height:34vw;top:42%;left:55%;background:radial-gradient(circle,rgba(79,178,134,.12),transparent 72%);animation-duration:38s}
+  @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(4vw,3vw) scale(1.12)}}
+  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  .wrap{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:54px 26px 90px}
+
+  /* ---- header ---- */
+  header{margin-bottom:38px}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.32em;
+    text-transform:uppercase;color:var(--gold);opacity:.85;margin-bottom:14px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .eyebrow::before{content:"";width:34px;height:1px;background:var(--gold);opacity:.6}
+  h1{
+    font-family:'Fraunces',serif;font-weight:400;font-size:clamp(2.6rem,6vw,4.6rem);
+    line-height:.98;letter-spacing:-.015em;color:var(--cream);
+  }
+  h1 em{font-style:italic;color:var(--gold-bright);font-weight:300}
+  .lede{margin-top:18px;max-width:600px;color:var(--cream-dim);font-size:1.04rem;font-weight:300}
+  .lede b{color:var(--emerald-soft);font-weight:500}
+
+  /* ---- kpi strip ---- */
+  .kpis{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+  .kpi{
+    background:var(--panel);border:1px solid var(--panel-edge);border-radius:14px;
+    padding:16px 20px;backdrop-filter:blur(8px);flex:1;min-width:150px;
+    position:relative;overflow:hidden;
+  }
+  .kpi::after{content:"";position:absolute;top:0;left:0;width:3px;height:100%;background:var(--gold);opacity:.5}
+  .kpi .n{font-family:'Fraunces',serif;font-size:2.1rem;font-weight:500;color:var(--gold-bright);line-height:1}
+  .kpi .l{font-size:.78rem;color:var(--muted);margin-top:6px;letter-spacing:.02em}
+
+  /* ---- tabs ---- */
+  .tabs{display:flex;flex-wrap:wrap;gap:10px;margin:42px 0 30px;border-bottom:1px solid var(--line);padding-bottom:18px}
+  .tab{
+    font-family:'JetBrains Mono',monospace;font-size:.8rem;letter-spacing:.06em;
+    background:transparent;border:1px solid var(--line);color:var(--cream-dim);
+    padding:9px 17px;border-radius:30px;cursor:pointer;transition:all .25s ease;
+  }
+  .tab:hover{border-color:var(--gold);color:var(--cream)}
+  .tab.active{background:var(--gold);color:#13251c;border-color:var(--gold);font-weight:500}
+  .tab .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:middle}
+
+  /* ---- grid de proyectos ---- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px}
+  .card{
+    background:linear-gradient(160deg,rgba(31,58,46,.5),rgba(15,26,20,.55));
+    border:1px solid var(--panel-edge);border-radius:18px;padding:24px 24px 20px;
+    backdrop-filter:blur(10px);position:relative;
+    opacity:0;transform:translateY(16px);
+    animation:rise .6s cubic-bezier(.2,.7,.3,1) forwards;
+    transition:border-color .3s ease, transform .3s ease;
+  }
+  .card:hover{border-color:rgba(212,184,118,.4);transform:translateY(-3px)}
+  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+  .card .domain-tag{
+    font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:10px;
+  }
+  .card h3{font-family:'Fraunces',serif;font-weight:500;font-size:1.4rem;color:var(--cream);line-height:1.1}
+  .card .tagline{color:var(--cream-dim);font-size:.92rem;font-weight:300;margin-top:6px}
+  .status{
+    display:inline-flex;align-items:center;gap:7px;font-size:.72rem;font-weight:500;
+    font-family:'JetBrains Mono',monospace;letter-spacing:.04em;
+    padding:4px 11px;border-radius:20px;margin-top:14px;
+  }
+  .status .pulse{width:7px;height:7px;border-radius:50%;animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+  .st-ok{background:rgba(95,185,138,.13);color:var(--ok)} .st-ok .pulse{background:var(--ok)}
+  .st-dev{background:rgba(212,184,118,.13);color:var(--dev)} .st-dev .pulse{background:var(--dev)}
+  .st-next{background:rgba(127,168,201,.13);color:var(--next)} .st-next .pulse{background:var(--next)}
+
+  .facts{list-style:none;margin:16px 0 4px;display:flex;flex-direction:column;gap:7px}
+  .facts li{
+    font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--cream-dim);
+    padding-left:16px;position:relative;line-height:1.45;
+  }
+  .facts li::before{content:"›";position:absolute;left:0;color:var(--gold);opacity:.7}
+
+  .pend{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
+  .pend-label{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-family:'JetBrains Mono',monospace}
+  .todo{display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:5px 0;user-select:none}
+  .box{
+    flex:none;width:17px;height:17px;border:1.5px solid var(--gold);border-radius:5px;margin-top:2px;
+    position:relative;transition:all .2s ease;
+  }
+  .todo.done .box{background:var(--gold);}
+  .box::after{content:"";position:absolute;left:5px;top:1px;width:4px;height:9px;border:solid #13251c;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .2s ease}
+  .todo.done .box::after{transform:rotate(45deg) scale(1)}
+  .todo span{font-size:.86rem;color:var(--cream);font-weight:300;transition:all .2s ease}
+  .todo.done span{color:var(--muted);text-decoration:line-through}
+
+  /* ---- footer note ---- */
+  .closing{margin-top:50px;padding:26px 28px;border-radius:16px;
+    background:var(--panel);border:1px solid var(--panel-edge);backdrop-filter:blur(8px);
+    display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+  .closing .mark{font-family:'Fraunces',serif;font-size:2rem;color:var(--gold);line-height:1}
+  .closing p{color:var(--cream-dim);font-size:.94rem;font-weight:300;flex:1;min-width:260px}
+  .closing b{color:var(--emerald-soft);font-weight:500}
+  .meta{margin-top:30px;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);letter-spacing:.08em;text-align:center}
+
+  @media(max-width:560px){.wrap{padding:38px 18px 70px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="atmos"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<div class="grain"></div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Q2 2026 · Abril — Junio · Buenos Aires</div>
+    <h1>Estado del <em>Ecosistema</em></h1>
+    <p class="lede">Dos pilares sostienen el trimestre: <b>ASPR</b> es la obra — infraestructura de confianza y verificación — y <b>KalmaUmbra</b> es lo que paga las cuentas mientras crece. Alrededor, lo creativo y educativo.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="n">2</div><div class="l">pilares activos</div></div>
+      <div class="kpi"><div class="n">13</div><div class="l">proyectos en curso</div></div>
+      <div class="kpi"><div class="n">1.900+</div><div class="l">bloques en cadena ASPR</div></div>
+      <div class="kpi"><div class="n">100 × $100</div><div class="l">meta KalmaUmbra</div></div>
+      <div class="kpi"><div class="n" id="doneCount">0/0</div><div class="l">pendientes tildados</div></div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-f="all">Todo</button>
+    <button class="tab" data-f="aspr"><span class="dot" style="background:var(--emerald-soft)"></span>ASPR</button>
+    <button class="tab" data-f="kalma"><span class="dot" style="background:var(--gold)"></span>KalmaUmbra</button>
+    <button class="tab" data-f="creativo"><span class="dot" style="background:var(--next)"></span>Creativo</button>
+  </nav>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="closing">
+    <div class="mark">❦</div>
+    <p>Principio rector del trimestre — <b>Declaración de Diligencia IA v1.0</b>: la IA asiste la construcción, no la operación. Las claves privadas no se comparten con ningún sistema, y la transparencia es el activo principal. KalmaUmbra paga las cuentas; el ecosistema ASPR es la obra.</p>
+  </div>
+
+  <div class="meta">Tablero generado para Ramiro · tildá los pendientes para llevar la cuenta · estado al 03 / 06 / 2026</div>
+</div>
+
+<script>
+const projects = [
+  // ---------- ASPR ----------
+  { dom:"aspr", tag:"ASPR · La obra", title:"Oracle Node", tagline:"Nodo de confianza · cadena LocIVault",
+    status:["st-ok","En producción"],
+    facts:["1.900+ bloques reales · Ed25519","10 herramientas MCP + dashboard","Firma verificada por Grok (xAI)"],
+    todo:["Migración post-cuántica (Ed25519 + ML-DSA en paralelo)","Cerrar Protocolo ASPR v1.1"] },
+
+  { dom:"aspr", tag:"ASPR · La obra", title:"Módulo Legal", tagline:"Análisis de validez documental",
+    status:["st-ok","En producción"],
+    facts:["us-west-2 · Haiku 3.5","Validity Score: CCyC, LCT, Ley 24.240","Frontend live en S3"],
+    todo:["Prompt caching en aspr_legal.py (~3–4× menos latencia)"] },
+
+  { dom:"aspr", tag:"ASPR · La obra", title:"Módulo Forense", tagline:"Cadena de custodia digital",
+    status:["st-dev","En desarrollo · Claude Code"],
+    facts:["aspr_forensic_module_v1.py","Evidencia expuesta como Resources MCP","Sandbox BUS Federal · NTP INTI"],
+    todo:["Endpoints ingest / custody / verify / report","Anclar reloj a time.inti.gob.ar"] },
+
+  { dom:"aspr", tag:"ASPR · La obra", title:"COF Cebada · BioMonitor", tagline:"Certificación de agricultura regenerativa",
+    status:["st-dev","Piloto"],
+    facts:["Google Earth Engine + Sentinel-2","Rotación, BSI, NDMI, trazabilidad GPS","Target: Heineken · ABInBev · Carlsberg"],
+    todo:["cof_verificador.py (sesión con biólogo INTA)"] },
+
+  { dom:"aspr", tag:"ASPR · La obra", title:"AVA · Algodón Verificado", tagline:"No-deforestación EUDR · Gran Chaco",
+    status:["st-next","Próximo módulo"],
+    facts:["INTA Sáenz Peña · NBR + NDVI + BSI","Misma arquitectura, otra ecorregión","Mercado: Bangladesh / Vietnam / premium"],
+    todo:["cof_verificador_algodon.py"] },
+
+  // ---------- KalmaUmbra ----------
+  { dom:"kalma", tag:"KalmaUmbra · El sostén", title:"Sitio web", tagline:"Desktop + mobile reconstruidos",
+    status:["st-ok","Live · kalmaumbra.com"],
+    facts:["HTML/CSS/JS vanilla · GitHub Pages","index.html (grid 2 col) + mobile.html","Bottom nav: Inicio · Frecuencias · Tienda"],
+    todo:["Configurar reenvío de mails en Formspree (Workflow)"] },
+
+  { dom:"kalma", tag:"KalmaUmbra · El sostén", title:"Experiencia sonora", tagline:"El producto principal hoy",
+    status:["st-ok","Activo"],
+    facts:["Web Audio API · binaurales + solfeggio","Orb visualizer + timer + barra ambiente","Tope de volumen 4% (umbral seguro)"],
+    todo:["Stream loop 1h: Lyria + ffmpeg crossfade → AWS IVS"] },
+
+  { dom:"kalma", tag:"KalmaUmbra · El sostén", title:"Audio & contenido", tagline:"Maya (ElevenLabs) + Lyria",
+    status:["st-ok","En producción"],
+    facts:["15 tracks Lyria generados en una sesión","Relatos narrados con voz Maya","3 scripts en Rioplatense (432/396/528 Hz)"],
+    todo:["Armar episodios completos: DreamWeaver → Lyria → Maya → ffmpeg"] },
+
+  { dom:"kalma", tag:"KalmaUmbra · El sostén", title:"Antigravity multi-agente", tagline:"Sistema de contenido incremental",
+    status:["st-dev","En recuperación"],
+    facts:["Gemini 2.5 Flash + acceso a Drive","Briefs cortos en inglés, una tarea por vez","Incidente 'Hermes AG' en EC2 us-west-2"],
+    todo:["Reparar acceso y config del entorno vía Drive sincronizado"] },
+
+  { dom:"kalma", tag:"KalmaUmbra · El sostén", title:"Crecimiento & producto", tagline:"Comunidad y caja física",
+    status:["st-dev","Tracción orgánica"],
+    facts:["IG orgánico fuerte (club de amigas MX)","Tienda Utopía · 19 productos","Meta: 100 usuarios × $100 ticket"],
+    todo:["Cerrar caja flagship: juguete + gel + velas + card QR"] },
+
+  // ---------- Creativo ----------
+  { dom:"creativo", tag:"Creativo & Educativo", title:"KinderLab", tagline:"Juegos educativos para chicos",
+    status:["st-ok","Live · v1.2"],
+    facts:["ramigardner.github.io/kids-labs","4 juegos · Oracle v2.1 integrado · MIT"],
+    todo:["Terminar Beat Lab (en dev)"] },
+
+  { dom:"creativo", tag:"Creativo & Educativo", title:"Galería PixelArt", tagline:"Retro 80s · estética CRT",
+    status:["st-dev","En desarrollo"],
+    facts:["1/1 + series limitadas · imagen y MP4","Nuevo build 'galeryho' con upload + cert"],
+    todo:["Cargar obras reales","Integrar verificación ASPR Oracle"] },
+
+  { dom:"creativo", tag:"Creativo & Educativo", title:"Curso Arte Algorítmico", tagline:"12 meses · 4 fases",
+    status:["st-dev","Fase 1 completa"],
+    facts:["Lab Emocional: Plutchik + temperatura de color","Hallazgo: flow máximo + karma → ansiedad"],
+    todo:["Generador de patrones interactivo (Fase 1)","Arrancar Fase 2: campos vectoriales"] },
+
+  { dom:"creativo", tag:"Creativo & Educativo", title:"Formación & marca", tagline:"Certs + CV personal",
+    status:["st-ok","Completado / en curso"],
+    facts:["9 certs Anthropic Academy + Bedrock (abr)","CV en kalmaumbra.github.io/cv-ramiro-guevara"],
+    todo:["Unificar CV: paleta y jerarquía visual"] },
+];
+
+const grid = document.getElementById('grid');
+let totalTodos = 0;
+projects.forEach(p => totalTodos += p.todo.length);
+let doneTodos = 0;
+
+function render(filter){
+  grid.innerHTML = "";
+  const list = filter==="all" ? projects : projects.filter(p=>p.dom===filter);
+  list.forEach((p,i)=>{
+    const facts = p.facts.map(f=>`<li>${f}</li>`).join("");
+    const todos = p.todo.map((t,ti)=>`
+      <div class="todo" data-key="${p.title}::${ti}">
+        <div class="box"></div><span>${t}</span>
+      </div>`).join("");
+    const card = document.createElement('div');
+    card.className = "card";
+    card.style.animationDelay = (i*0.06)+"s";
+    card.innerHTML = `
+      <div class="domain-tag">${p.tag}</div>
+      <h3>${p.title}</h3>
+      <div class="tagline">${p.tagline}</div>
+      <div class="status ${p.status[0]}"><span class="pulse"></span>${p.status[1]}</div>
+      <ul class="facts">${facts}</ul>
+      <div class="pend">
+        <div class="pend-label">Pendientes · próximos pasos</div>
+        ${todos}
+      </div>`;
+    grid.appendChild(card);
+  });
+  // re-aplicar estado tildado y enganchar clicks
+  document.querySelectorAll('.todo').forEach(el=>{
+    if(doneSet.has(el.dataset.key)) el.classList.add('done');
+    el.addEventListener('click',()=>{
+      const k = el.dataset.key;
+      if(doneSet.has(k)){doneSet.delete(k);el.classList.remove('done');doneTodos--;}
+      else{doneSet.add(k);el.classList.add('done');doneTodos++;}
+      updateCount();
+    });
+  });
+}
+
+const doneSet = new Set();
+function updateCount(){
+  document.getElementById('doneCount').textContent = doneTodos+"/"+totalTodos;
+}
+
+document.getElementById('tabs').addEventListener('click',e=>{
+  const btn = e.target.closest('.tab');
+  if(!btn) return;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  render(btn.dataset.f);
+});
+
+render("all");
+updateCount();
+</script>
+</body>
+</html>

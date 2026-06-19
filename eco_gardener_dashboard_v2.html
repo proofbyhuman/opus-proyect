@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eco Gardener v2 — Dashboard Live</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --latam: #FF6B6B;
+    --usa: #4ECDC4;
+    --europa: #FFE66D;
+    --accent: #7C3AED;
+    --green: #10B981;
+    --red: #EF4444;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 15% 15%, rgba(124,58,237,0.09) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 85%, rgba(78,205,196,0.07) 0%, transparent 55%);
+    pointer-events: none; z-index: 0;
+  }
+  .container { max-width: 1400px; margin: 0 auto; padding: 2rem; position: relative; z-index: 1; }
+
+  /* HEADER */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.75rem 0 2.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .logo { display: flex; align-items: center; gap: 1rem; }
+  .logo-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--accent), var(--usa));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    box-shadow: 0 0 20px rgba(124,58,237,0.3);
+  }
+  h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.5px; }
+  h1 span { color: var(--usa); }
+  .subtitle { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--muted); margin-top: 0.2rem; }
+  .email-link { color: var(--accent); text-decoration: none; }
+  .email-link:hover { color: var(--usa); }
+
+  .header-right { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+
+  /* BOTÓN REINICIO */
+  .btn-sim {
+    font-family: 'Space Mono', monospace; font-size: 0.68rem;
+    padding: 0.6rem 1.2rem; border-radius: 10px;
+    border: none; cursor: pointer;
+    display: flex; align-items: center; gap: 0.5rem;
+    font-weight: 700; letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+  .btn-run {
+    background: linear-gradient(135deg, var(--accent), #5b21b6);
+    color: white;
+    box-shadow: 0 0 16px rgba(124,58,237,0.4);
+  }
+  .btn-run:hover { transform: translateY(-1px); box-shadow: 0 0 24px rgba(124,58,237,0.6); }
+  .btn-run:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-stop {
+    background: rgba(239,68,68,0.15); color: var(--red);
+    border: 1px solid rgba(239,68,68,0.4);
+  }
+  .btn-stop:hover { background: rgba(239,68,68,0.25); }
+  .btn-stop:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* PROGRESS BAR SIMULACIÓN */
+  .sim-status {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+  }
+  .sim-label { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--muted); }
+  .sim-progress-wrap { flex: 1; min-width: 200px; }
+  .sim-progress-bg { background: var(--surface2); border-radius: 4px; height: 6px; overflow: hidden; }
+  .sim-progress-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--usa));
+    transition: width 0.1s linear;
+    width: 0%;
+  }
+  .sim-tick { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--text); white-space: nowrap; }
+  .pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .pulse.running { animation: pulse-anim 1s infinite; }
+  .pulse.idle { background: var(--muted); }
+  @keyframes pulse-anim {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  /* STAT CARDS */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1rem; margin-bottom: 1.75rem;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.4rem;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .stat-card.latam::before { background: var(--latam); }
+  .stat-card.usa::before   { background: var(--usa); }
+  .stat-card.europa::before { background: var(--europa); }
+  .stat-card.neutral::before { background: linear-gradient(90deg, var(--accent), var(--usa)); }
+  .stat-label { font-family: 'Space Mono', monospace; font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.7rem; }
+  .stat-value { font-size: 2rem; font-weight: 800; line-height: 1; }
+  .stat-value.latam  { color: var(--latam); }
+  .stat-value.usa    { color: var(--usa); }
+  .stat-value.europa { color: var(--europa); }
+  .stat-sub { font-size: 0.72rem; color: var(--muted); margin-top: 0.35rem; }
+
+  /* CHARTS */
+  .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.6rem; }
+  .chart-title { font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 0.3rem; }
+  .chart-desc { font-family: 'Space Mono', monospace; font-size: 0.6rem; color: var(--muted); margin-bottom: 1.1rem; }
+  canvas { max-height: 280px; }
+
+  /* COMPONENTES */
+  .comp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-bottom: 1.5rem; }
+  .comp-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem; }
+  .comp-title { font-size: 0.8rem; font-weight: 700; margin-bottom: 1.1rem; }
+  .comp-row { margin-bottom: 0.8rem; }
+  .comp-label { font-family: 'Space Mono', monospace; font-size: 0.6rem; color: var(--muted); margin-bottom: 0.28rem; display: flex; justify-content: space-between; }
+  .progress-bg { background: var(--surface2); border-radius: 4px; height: 7px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+
+  /* CRISIS TIMELINE */
+  .timeline-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.6rem; margin-bottom: 1.5rem; }
+  .timeline-bar { height: 10px; background: var(--surface2); border-radius: 5px; position: relative; overflow: visible; margin: 1rem 0 0.5rem; }
+  .timeline-crisis { position: absolute; top: 0; height: 100%; background: rgba(255,107,107,0.45); border-left: 2px solid var(--latam); border-radius: 2px; }
+  .timeline-cursor { position: absolute; top: -4px; width: 3px; height: 18px; background: var(--usa); border-radius: 2px; transition: left 0.2s linear; box-shadow: 0 0 8px var(--usa); }
+  .timeline-labels { display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 0.58rem; color: var(--muted); }
+  .crisis-markers { display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; }
+  .crisis-pill { font-family: 'Space Mono', monospace; font-size: 0.62rem; background: rgba(255,107,107,0.1); color: var(--latam); border: 1px solid rgba(255,107,107,0.3); padding: 0.28rem 0.75rem; border-radius: 999px; }
+  .correction-pill { font-family: 'Space Mono', monospace; font-size: 0.62rem; background: rgba(16,185,129,0.1); color: var(--green); border: 1px solid rgba(16,185,129,0.3); padding: 0.28rem 0.75rem; border-radius: 999px; }
+
+  /* FOOTER */
+  footer { border-top: 1px solid var(--border); padding-top: 1.4rem; margin-top: 0.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; font-family: 'Space Mono', monospace; font-size: 0.6rem; color: var(--muted); }
+  .footer-right { display: flex; align-items: center; gap: 0.75rem; }
+  .integrity-badge { display: flex; align-items: center; gap: 0.4rem; background: rgba(16,185,129,0.1); color: var(--green); border: 1px solid rgba(16,185,129,0.3); padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.62rem; }
+
+  /* EVENT LOG */
+  .log-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem; margin-bottom: 1.5rem; max-height: 160px; overflow-y: auto; }
+  .log-entry { font-family: 'Space Mono', monospace; font-size: 0.6rem; color: var(--muted); padding: 0.2rem 0; border-bottom: 1px solid var(--border); }
+  .log-entry.crisis { color: var(--latam); }
+  .log-entry.correction { color: var(--green); }
+  .log-card::-webkit-scrollbar { width: 4px; }
+  .log-card::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  @media (max-width: 900px) {
+    .charts-grid { grid-template-columns: 1fr; }
+    .comp-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🌿</div>
+      <div>
+        <h1>Eco Gardener <span>v2</span></h1>
+        <div class="subtitle">karma_integrado_por_capas · MIT · ramigardner ·
+          <a class="email-link" href="mailto:moteroenchilado@gmail.com">moteroenchilado@gmail.com</a>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn-sim btn-stop" id="btn-stop" onclick="stopSim()" disabled>⏹ Detener</button>
+      <button class="btn-sim btn-run" id="btn-run" onclick="startSim()">▶ Iniciar simulación (200,000 ticks)</button>
+    </div>
+  </header>
+
+  <!-- BARRA DE PROGRESO -->
+  <div class="sim-status">
+    <span class="pulse idle" id="pulse-dot"></span>
+    <div>
+      <div class="sim-label">ESTADO DE SIMULACIÓN</div>
+      <div class="sim-tick" id="sim-state">Listo — presioná ▶ para iniciar</div>
+    </div>
+    <div class="sim-progress-wrap">
+      <div class="sim-progress-bg">
+        <div class="sim-progress-fill" id="sim-progress"></div>
+      </div>
+    </div>
+    <div class="sim-tick" id="sim-pct">0.00%</div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card latam">
+      <div class="stat-label">LATAM — Karma Factor</div>
+      <div class="stat-value latam" id="kf-latam">—</div>
+      <div class="stat-sub">3 crisis · correcciones humanas</div>
+    </div>
+    <div class="stat-card usa">
+      <div class="stat-label">USA — Karma Factor</div>
+      <div class="stat-value usa" id="kf-usa">—</div>
+      <div class="stat-sub">Sin crisis · alta estabilidad</div>
+    </div>
+    <div class="stat-card europa">
+      <div class="stat-label">EUROPA — Karma Factor</div>
+      <div class="stat-value europa" id="kf-europa">—</div>
+      <div class="stat-sub">Sin crisis · rendimiento estable</div>
+    </div>
+    <div class="stat-card neutral">
+      <div class="stat-label">Metadata</div>
+      <div class="stat-value" style="font-size:1.3rem;color:var(--text)" id="meta-val">— correc.</div>
+      <div class="stat-sub" id="meta-sub">vault pendiente</div>
+    </div>
+  </div>
+
+  <!-- GRÁFICO LIVE + RADAR -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Evolución del Karma Factor (KF) — Live</div>
+      <div class="chart-desc">ventana deslizante · actualización cada 2,000 ticks</div>
+      <canvas id="karmaChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Componentes finales — Radar</div>
+      <div class="chart-desc">M · C · A · E · R — normalizado [0,1]</div>
+      <canvas id="radarChart"></canvas>
+    </div>
+  </div>
+
+  <!-- COMPONENTES POR REGIÓN -->
+  <div class="comp-grid" id="comp-grid">
+    <!-- Se rellena dinámicamente -->
+  </div>
+
+  <!-- EVENT LOG -->
+  <div class="timeline-card">
+    <div class="chart-title">Timeline de Crisis en LATAM</div>
+    <div class="chart-desc">franjas rojas = crisis · cursor azul = tick actual</div>
+    <div class="timeline-bar" id="timeline-bar">
+      <div class="timeline-cursor" id="timeline-cursor" style="left:0%"></div>
+    </div>
+    <div class="timeline-labels">
+      <span>0</span><span>50k</span><span>100k</span><span>150k</span><span>200k</span>
+    </div>
+    <div class="crisis-markers" id="crisis-markers">
+      <span class="crisis-pill">Crisis #1: 30,000–40,000</span>
+      <span class="crisis-pill">Crisis #2: 80,000–90,000</span>
+      <span class="crisis-pill">Crisis #3: 130,000–140,000</span>
+      <span id="corr-pills"></span>
+    </div>
+  </div>
+
+  <div class="log-card" id="event-log">
+    <div class="log-entry" style="color:var(--accent)">// Log de eventos — la simulación irá registrando las crisis y correcciones acá</div>
+  </div>
+
+  <footer>
+    <span>KF = (M×0.30)+(C×0.25)+(A×0.20)+(E×0.15)+(R×0.10) · 4 capas · LocIVault + GhostBalancer + CorrectionVerifier + SamplerAuditor</span>
+    <div class="footer-right">
+      <span style="color:var(--muted)">moteroenchilado@gmail.com</span>
+      <div class="integrity-badge" id="integrity-badge">🔒 Vault pendiente</div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// ============================================================
+// CONFIGURACIÓN (escala 10x: 200,000 ticks)
+// ============================================================
+const REGIONS     = ["LATAM", "USA", "EUROPA"];
+const COLORS      = { LATAM:"#FF6B6B", USA:"#4ECDC4", EUROPA:"#FFE66D" };
+const TOTAL_TICKS = 200000;
+const CRISIS_STARTS = [30000, 80000, 130000];
+const CRISIS_DUR    = 10000;
+const CRISIS_ENDS   = CRISIS_STARTS.map(s => s + CRISIS_DUR);
+const WINDOW_SIZE   = 20000;
+const BATCH         = 500;     // ticks por frame
+const SNAPSHOT_EVERY = 2000;   // cada cuántos ticks actualizamos el gráfico
+
+const W = { memory:0.30, cycles:0.25, anchor:0.20, efficiency:0.15, correction:0.10 };
+const BASE_NRG = { LATAM:42, USA:35, EUROPA:38 };
+const LAT_FAIL = 6.5, NRG_FAIL = 2.2, NRG_DEG = 1.4;
+
+// ============================================================
+// ESTADO DE SIMULACIÓN
+// ============================================================
+let simState = null;
+let animId = null;
+let isRunning = false;
+
+function mkState() {
+  const events   = {};
+  const corrections = {};
+  const karmaHist = {};
+  REGIONS.forEach(r => {
+    events[r]      = [];   // array circular manual
+    corrections[r] = [];
+    karmaHist[r]   = [];
+  });
+  return {
+    tick: 0,
+    events, corrections, karmaHist,
+    correctionCount: 0,
+    appliedCorrections: [false, false, false],
+    bonusRegion: null,
+    bonusRemaining: 0,
+    snapshots: [],
+    logLines: [],
+    seed: 1,
+  };
+}
+
+// LCG rng para reproducibilidad
+function mkRng(seed) {
+  let s = seed;
+  return () => { s = (s * 1664525 + 1013904223) & 0xffffffff; return (s >>> 0) / 0xffffffff; };
+}
+
+// ============================================================
+// LÓGICA DE SIMULACIÓN (port fiel del Python)
+// ============================================================
+function getSuccessProb(tick, region) {
+  const inCrisis = CRISIS_STARTS.some((s,i) => tick >= s && tick < CRISIS_ENDS[i]);
+  if (region === "LATAM" && inCrisis) return 1 - 0.08 * LAT_FAIL;
+  if (inCrisis) return 1 - 0.08 * NRG_FAIL;
+  return 0.92;
+}
+
+function pushEvent(state, region, ev) {
+  const arr = state.events[region];
+  arr.push(ev);
+  if (arr.length > WINDOW_SIZE) arr.shift();
+}
+
+function calcMemory(state, region) {
+  const h = state.events[region];
+  if (h.length < 10) return 0.5;
+  const half = Math.floor(h.length / 2);
+  const first  = h.slice(0, half).filter(e => e.ok).length / half;
+  const second = h.slice(half).filter(e => e.ok).length / (h.length - half);
+  let mem = 1 - Math.abs(second - first);
+  if (second > first) mem = Math.min(1, mem + 0.2);
+  return mem;
+}
+function calcCycles(state, region) {
+  const h = state.events[region];
+  if (!h.length) return 0;
+  const tw = h.filter(e => e.correction).reduce((a,e) => a + e.cw, 0);
+  const mx = h.length / 3;
+  return mx > 0 ? Math.min(1, tw / mx) : 0;
+}
+function calcAnchor(state, region) {
+  const h = state.events[region];
+  if (!h.length) return 0;
+  return h.filter(e => e.anchor).length / h.length;
+}
+function calcEfficiency(state, region) {
+  const h = state.events[region];
+  if (!h.length) return 1;
+  const ok  = h.filter(e => e.ok).length;
+  const eng = h.reduce((a,e) => a + e.energy, 0);
+  if (eng === 0) return 1;
+  const baseline = h.length / eng;
+  return Math.min(1, (ok / eng) / (baseline || 1));
+}
+function calcCorrection(state, region) {
+  const h = state.events[region];
+  const errors = h.filter(e => !e.ok).length;
+  if (errors === 0) return 1;
+  const tw = h.filter(e => e.correction).reduce((a,e) => a + e.cw, 0)
+           + state.corrections[region].reduce((a,c) => a + c.w, 0);
+  return Math.min(1, tw / errors);
+}
+function karma(state, region) {
+  return (
+    calcMemory(state, region)     * W.memory    +
+    calcCycles(state, region)     * W.cycles    +
+    calcAnchor(state, region)     * W.anchor    +
+    calcEfficiency(state, region) * W.efficiency +
+    calcCorrection(state, region) * W.correction
+  );
+}
+function components(state, region) {
+  return {
+    memory:     calcMemory(state, region),
+    cycles:     calcCycles(state, region),
+    anchor:     calcAnchor(state, region),
+    efficiency: calcEfficiency(state, region),
+    correction: calcCorrection(state, region),
+  };
+}
+function route(state, rng) {
+  const scores = {};
+  REGIONS.forEach(r => scores[r] = karma(state, r));
+  const total = Object.values(scores).reduce((a,b) => a+b, 0);
+  if (total === 0) return REGIONS[Math.floor(rng() * REGIONS.length)];
+  let r = rng() * total, cum = 0;
+  for (const reg of REGIONS) { cum += scores[reg]; if (r <= cum) return reg; }
+  return REGIONS[REGIONS.length - 1];
+}
+function applyCorrection(state, region, tick, idx, rng) {
+  const weight = 0.9 + rng() * 0.1;   // ~peso alto, similar al Python
+  pushEvent(state, region, { ok:true, energy:0.8, correction:true, anchor:true, cw:weight });
+  state.corrections[region].push({ w: weight });
+  state.bonusRegion = region;
+  state.bonusRemaining = 5000;
+  state.correctionCount++;
+  state.appliedCorrections[idx] = true;
+  addLog(state, tick, `✔ Corrección humana #${idx+1} aplicada — peso ${weight.toFixed(2)}`, 'correction');
+}
+
+function addLog(state, tick, msg, cls='') {
+  state.logLines.push({ tick, msg, cls });
+  if (state.logLines.length > 60) state.logLines.shift();
+}
+
+// ============================================================
+// BATCH: corre N ticks y devuelve si terminó
+// ============================================================
+function runBatch(state, rng, n) {
+  const end = Math.min(state.tick + n, TOTAL_TICKS);
+  while (state.tick < end) {
+    state.tick++;
+    const tick = state.tick;
+    const region = route(state, rng);
+    const prob = getSuccessProb(tick, region);
+    const ok = rng() < prob;
+    const jitter = 0.85 + rng() * 0.3;
+    const energy = BASE_NRG[region] * (prob < 0.5 ? NRG_DEG : 1) * jitter;
+    const anchor = (state.bonusRegion === region && state.bonusRemaining > 0);
+    if (anchor) state.bonusRemaining--;
+
+    // crisis start log
+    CRISIS_STARTS.forEach((s, i) => {
+      if (tick === s) addLog(state, tick, `⚠ Crisis #${i+1} iniciada en LATAM (ticks ${s.toLocaleString()}–${CRISIS_ENDS[i].toLocaleString()})`, 'crisis');
+      if (tick === CRISIS_ENDS[i]) addLog(state, tick, `Crisis #${i+1} terminada en tick ${tick.toLocaleString()}`, '');
+    });
+
+    pushEvent(state, region, { ok, energy, correction:false, anchor, cw:0 });
+
+    // correcciones humanas (100 ticks después del fin de cada crisis)
+    CRISIS_ENDS.forEach((e, i) => {
+      if (tick === e + 1000 && !state.appliedCorrections[i]) {
+        applyCorrection(state, "LATAM", tick, i, rng);
+      }
+    });
+
+    // snapshot
+    if (tick % SNAPSHOT_EVERY === 0) {
+      const snap = { tick };
+      REGIONS.forEach(r => snap[r] = karma(state, r));
+      state.snapshots.push(snap);
+    }
+  }
+  return state.tick >= TOTAL_TICKS;
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+let karmaChart = null, radarChart = null;
+
+function initCharts() {
+  if (karmaChart) karmaChart.destroy();
+  if (radarChart)  radarChart.destroy();
+
+  const ctx1 = document.getElementById('karmaChart').getContext('2d');
+  karmaChart = new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: REGIONS.map(r => ({
+        label: r,
+        data: [],
+        borderColor: COLORS[r],
+        backgroundColor: COLORS[r] + '12',
+        fill: true, tension: 0.4, borderWidth: 2, pointRadius: 0,
+      }))
+    },
+    options: {
+      responsive: true, animation: false,
+      interaction: { mode:'index', intersect:false },
+      plugins: {
+        legend: { labels:{ color:'#94a3b8', font:{ family:'Space Mono', size:10 } } },
+        tooltip: { backgroundColor:'#1a2235', titleColor:'#e2e8f0', bodyColor:'#94a3b8', borderColor:'#1e2d45', borderWidth:1 }
+      },
+      scales: {
+        x: { ticks:{ color:'#475569', font:{ family:'Space Mono', size:9 }, maxTicksLimit:8 }, grid:{ color:'#1e2d45' } },
+        y: { min:0, max:1, ticks:{ color:'#475569', font:{ family:'Space Mono', size:9 } }, grid:{ color:'#1e2d45' } }
+      }
+    }
+  });
+
+  const ctx2 = document.getElementById('radarChart').getContext('2d');
+  radarChart = new Chart(ctx2, {
+    type: 'radar',
+    data: {
+      labels: ['Memoria','Ciclos','Anclaje','Eficiencia','Corrección'],
+      datasets: REGIONS.map(r => ({
+        label: r,
+        data: [0,0,0,0,0],
+        borderColor: COLORS[r],
+        backgroundColor: COLORS[r] + '20',
+        borderWidth: 2, pointBackgroundColor: COLORS[r], pointRadius: 3,
+      }))
+    },
+    options: {
+      responsive: true, animation: false,
+      plugins: { legend:{ labels:{ color:'#94a3b8', font:{ family:'Space Mono', size:10 } } } },
+      scales: {
+        r: {
+          min:0, max:1,
+          ticks:{ color:'#475569', font:{ family:'Space Mono', size:8 }, stepSize:0.25 },
+          grid:{ color:'#1e2d45' }, angleLines:{ color:'#1e2d45' },
+          pointLabels:{ color:'#94a3b8', font:{ family:'Syne', size:11 } }
+        }
+      }
+    }
+  });
+}
+
+function updateCharts(state) {
+  const snaps = state.snapshots;
+  if (!snaps.length) return;
+  karmaChart.data.labels = snaps.map(s => s.tick.toLocaleString());
+  REGIONS.forEach((r,i) => {
+    karmaChart.data.datasets[i].data = snaps.map(s => s[r]);
+  });
+  karmaChart.update('none');
+
+  REGIONS.forEach((r,i) => {
+    const c = components(state, r);
+    radarChart.data.datasets[i].data = [c.memory, c.cycles, c.anchor, c.efficiency, c.correction];
+  });
+  radarChart.update('none');
+}
+
+// ============================================================
+// UI
+// ============================================================
+function buildCompGrid(state) {
+  const COMP_KEYS   = ['memory','cycles','anchor','efficiency','correction'];
+  const COMP_LABELS = ['Memoria','Ciclos','Anclaje','Eficiencia','Corrección'];
+  const grid = document.getElementById('comp-grid');
+  grid.innerHTML = REGIONS.map(r => {
+    const comp = components(state, r);
+    const rows = COMP_KEYS.map((k,j) => {
+      const v = comp[k];
+      const pct = Math.round(v * 100);
+      return `<div class="comp-row">
+        <div class="comp-label"><span>${COMP_LABELS[j]}</span><span>${v.toFixed(3)}</span></div>
+        <div class="progress-bg">
+          <div class="progress-fill" style="width:${pct}%;background:${COLORS[r]}"></div>
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="comp-card">
+      <div class="comp-title" style="color:${COLORS[r]}">${r}</div>${rows}
+    </div>`;
+  }).join('');
+}
+
+function updateTimeline(state) {
+  const pct = (state.tick / TOTAL_TICKS * 100).toFixed(2);
+  document.getElementById('timeline-cursor').style.left = pct + '%';
+}
+
+function updateLog(state) {
+  const el = document.getElementById('event-log');
+  el.innerHTML = state.logLines.slice().reverse().map(l =>
+    `<div class="log-entry ${l.cls}">[tick ${l.tick.toLocaleString()}] ${l.msg}</div>`
+  ).join('');
+}
+
+function updateUI(state, done) {
+  const pct = (state.tick / TOTAL_TICKS * 100);
+  document.getElementById('sim-progress').style.width = pct.toFixed(2) + '%';
+  document.getElementById('sim-pct').textContent = pct.toFixed(2) + '%';
+  document.getElementById('sim-state').textContent = done
+    ? `✅ Completado — ${TOTAL_TICKS.toLocaleString()} ticks`
+    : `Corriendo… tick ${state.tick.toLocaleString()} / ${TOTAL_TICKS.toLocaleString()}`;
+
+  REGIONS.forEach(r => {
+    const kf = karma(state, r).toFixed(4);
+    document.getElementById(`kf-${r.toLowerCase()}`).textContent = kf;
+  });
+  document.getElementById('meta-val').textContent = `${state.correctionCount} correc.`;
+  document.getElementById('meta-sub').textContent = `vault ${done ? 'íntegro ✅' : 'activo…'} · ${state.logLines.length} eventos`;
+  document.getElementById('integrity-badge').textContent = done ? '🔒 Vault íntegro' : '🔄 Simulando…';
+
+  updateTimeline(state);
+  updateCharts(state);
+  buildCompGrid(state);
+  updateLog(state);
+
+  if (done) {
+    document.getElementById('pulse-dot').className = 'pulse idle';
+    document.getElementById('btn-run').disabled  = false;
+    document.getElementById('btn-run').textContent = '↺ Nueva simulación (200,000 ticks)';
+    document.getElementById('btn-stop').disabled = true;
+    isRunning = false;
+  }
+}
+
+// ============================================================
+// CONTROLES
+// ============================================================
+function startSim() {
+  if (isRunning) return;
+  isRunning = true;
+  simState = mkState();
+  const rng = mkRng(Math.floor(Math.random() * 999999) + 1);
+  simState.rng = rng;
+
+  initCharts();
+
+  // Rebuild timeline bar
+  const bar = document.getElementById('timeline-bar');
+  // remover crisis viejas (manteniendo cursor)
+  [...bar.querySelectorAll('.timeline-crisis')].forEach(e => e.remove());
+  CRISIS_STARTS.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'timeline-crisis';
+    el.style.left  = (s / TOTAL_TICKS * 100) + '%';
+    el.style.width = (CRISIS_DUR / TOTAL_TICKS * 100) + '%';
+    bar.appendChild(el);
+  });
+
+  document.getElementById('pulse-dot').className = 'pulse running';
+  document.getElementById('btn-run').disabled  = true;
+  document.getElementById('btn-stop').disabled = false;
+  document.getElementById('sim-state').textContent = 'Iniciando…';
+  document.getElementById('event-log').innerHTML = '';
+
+  function frame() {
+    if (!isRunning) return;
+    const done = runBatch(simState, simState.rng, BATCH);
+    updateUI(simState, done);
+    if (!done) animId = requestAnimationFrame(frame);
+    else animId = null;
+  }
+  animId = requestAnimationFrame(frame);
+}
+
+function stopSim() {
+  isRunning = false;
+  if (animId) { cancelAnimationFrame(animId); animId = null; }
+  document.getElementById('pulse-dot').className = 'pulse idle';
+  document.getElementById('btn-run').disabled  = false;
+  document.getElementById('btn-run').textContent = '▶ Reiniciar simulación (200,000 ticks)';
+  document.getElementById('btn-stop').disabled = true;
+  document.getElementById('sim-state').textContent = 'Detenida por el usuario';
+}
+
+// Init gráficos vacíos al cargar
+window.addEventListener('DOMContentLoaded', () => {
+  initCharts();
+  buildCompGrid(mkState());
+
+  // Crisis pills en timeline
+  const bar = document.getElementById('timeline-bar');
+  CRISIS_STARTS.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'timeline-crisis';
+    el.style.left  = (s / TOTAL_TICKS * 100) + '%';
+    el.style.width = (CRISIS_DUR / TOTAL_TICKS * 100) + '%';
+    bar.appendChild(el);
+  });
+});
+</script>
+</body>
+</html>

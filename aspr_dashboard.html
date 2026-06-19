@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ASPR Oracle — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:      #020b10;
+  --s1:      #061520;
+  --s2:      #0a2030;
+  --border:  #0e3a52;
+  --accent:  #00e5ff;
+  --green:   #00ff88;
+  --warn:    #ffb300;
+  --danger:  #ff3d5a;
+  --text:    #c8e6f0;
+  --muted:   #3a6070;
+  --mono:    'Share Tech Mono', monospace;
+  --head:    'Orbitron', sans-serif;
+  --ui:      'Rajdhani', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--ui);
+  font-size:15px;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* Grid bg */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);
+  background-size:44px 44px;
+}
+
+/* Scanline */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,229,255,.012) 2px,rgba(0,229,255,.012) 4px);
+}
+
+/* HEADER */
+header{
+  position:relative;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  padding:16px 28px;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(0,229,255,.05) 0%,transparent 100%);
+}
+.logo{display:flex;align-items:center;gap:14px;}
+.logo-icon{
+  width:40px;height:40px;
+  border:2px solid var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+  background:rgba(0,229,255,.08);
+  animation:pulse-border 3s ease-in-out infinite;
+}
+@keyframes pulse-border{
+  0%,100%{box-shadow:0 0 6px var(--accent);}
+  50%{box-shadow:0 0 18px var(--accent),inset 0 0 8px rgba(0,229,255,.15);}
+}
+.logo-text h1{
+  font-family:var(--head);font-size:14px;font-weight:700;
+  letter-spacing:3px;color:var(--accent);
+  text-shadow:0 0 12px rgba(0,229,255,.5);
+}
+.logo-text p{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:2px;}
+
+.hdr-right{display:flex;align-items:center;gap:20px;}
+.hdr-stat{text-align:right;}
+.hdr-stat .val{font-family:var(--head);font-size:20px;color:var(--green);text-shadow:0 0 10px rgba(0,255,136,.4);}
+.hdr-stat .lbl{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+
+.pill{
+  padding:5px 14px;
+  border:1px solid var(--green);
+  font-family:var(--mono);font-size:10px;color:var(--green);
+  background:rgba(0,255,136,.06);
+  animation:blink 2s step-end infinite;
+}
+.pill.offline{border-color:var(--danger);color:var(--danger);background:rgba(255,61,90,.06);}
+@keyframes blink{50%{opacity:.5;}}
+
+/* METRICS ROW */
+.metrics{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  border-bottom:1px solid var(--border);
+}
+.metric{
+  padding:14px 20px;
+  border-right:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.metric:last-child{border-right:none;}
+.metric::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:var(--accent);opacity:.2;
+}
+.metric .val{
+  font-family:var(--head);font-size:24px;color:var(--accent);
+  text-shadow:0 0 10px rgba(0,229,255,.35);line-height:1;
+}
+.metric .lbl{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:4px;}
+.metric .sub{font-size:11px;color:var(--text);margin-top:2px;}
+
+/* MAIN GRID */
+.main{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:280px 1fr;
+  gap:0;
+  min-height:calc(100vh - 120px);
+}
+
+/* SIDEBAR */
+.sidebar{
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+}
+.sb-section{padding:16px;border-bottom:1px solid var(--border);}
+.sb-title{
+  font-family:var(--head);font-size:9px;letter-spacing:2px;
+  color:var(--muted);text-transform:uppercase;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.sb-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* Device list */
+.device{
+  padding:10px 12px;margin-bottom:6px;
+  border:1px solid var(--border);background:var(--s1);
+  cursor:pointer;transition:border-color .2s,background .2s;
+  position:relative;
+}
+.device:hover,.device.active{border-color:var(--accent);background:rgba(0,229,255,.05);}
+.device.active::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--accent);
+}
+.device.offline{border-color:rgba(255,61,90,.3);}
+.d-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.d-name{font-weight:700;font-size:13px;}
+.d-karma{font-family:var(--mono);font-size:12px;color:var(--green);}
+.d-karma.warn{color:var(--warn);}
+.d-karma.bad{color:var(--danger);}
+.d-ip{font-family:var(--mono);font-size:10px;color:var(--muted);}
+.d-bar{height:2px;background:var(--border);margin-top:6px;border-radius:1px;}
+.d-bar-fill{height:100%;border-radius:1px;transition:width .6s ease;background:linear-gradient(90deg,var(--green),var(--accent));}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:5px;background:var(--green);box-shadow:0 0 5px var(--green);animation:pdot 2s ease-in-out infinite;}
+.dot.off{background:var(--danger);box-shadow:0 0 5px var(--danger);animation:none;}
+@keyframes pdot{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Chain info sidebar */
+.kv{display:flex;justify-content:space-between;align-items:flex-start;padding:4px 0;border-bottom:1px solid rgba(14,58,82,.5);}
+.kv:last-child{border-bottom:none;}
+.kv-k{font-family:var(--mono);font-size:10px;color:var(--muted);}
+.kv-v{font-family:var(--mono);font-size:10px;color:var(--text);text-align:right;word-break:break-all;max-width:140px;}
+.kv-v.ok{color:var(--green);}
+.kv-v.accent{color:var(--accent);}
+.kv-v.warn{color:var(--warn);}
+
+/* CONTENT */
+.content{display:flex;flex-direction:column;gap:0;}
+
+/* Detail top */
+.detail-top{
+  display:grid;grid-template-columns:200px 1fr 1fr;
+  border-bottom:1px solid var(--border);
+}
+.det-card{padding:20px;border-right:1px solid var(--border);}
+.det-card:last-child{border-right:none;}
+.det-title{font-family:var(--head);font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:14px;}
+
+/* Karma ring */
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.ring-container{position:relative;display:flex;align-items:center;justify-content:center;}
+.ring-svg{filter:drop-shadow(0 0 8px rgba(0,229,255,.4));}
+.ring-val{font-family:var(--head);font-size:28px;color:var(--accent);text-shadow:0 0 20px rgba(0,229,255,.6);position:absolute;}
+.ring-name{font-size:10px;color:var(--muted);letter-spacing:1px;}
+
+/* Signal */
+.sig-val{font-family:var(--head);font-size:32px;line-height:1;}
+.sig-lbl{font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:10px;}
+
+/* Components */
+.comp{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.comp-lbl{font-family:var(--mono);font-size:10px;color:var(--muted);width:80px;flex-shrink:0;}
+.comp-track{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.comp-fill{height:100%;border-radius:3px;transition:width .6s ease;}
+.comp-val{font-family:var(--mono);font-size:10px;color:var(--text);width:38px;text-align:right;}
+
+/* Chart */
+.chart-wrap{padding:16px;border-bottom:1px solid var(--border);}
+.chart-title{font-family:var(--head);font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
+#karma-canvas{width:100%;height:90px;}
+
+/* Log */
+.log-wrap{padding:16px;flex:1;}
+.log-title{font-family:var(--head);font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
+.log-list{max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;}
+.log-list::-webkit-scrollbar{width:3px;}
+.log-list::-webkit-scrollbar-thumb{background:var(--border);}
+.log-entry{display:flex;gap:10px;font-family:var(--mono);font-size:11px;}
+.log-t{color:var(--muted);flex-shrink:0;}
+.log-msg{color:var(--text);}
+.log-msg.ok{color:var(--green);}
+.log-msg.warn{color:var(--warn);}
+.log-msg.crisis{color:var(--danger);}
+.log-msg.new{color:var(--accent);}
+
+/* FP box */
+.fp-box{
+  font-family:var(--mono);font-size:10px;color:var(--muted);
+  word-break:break-all;padding:8px;
+  background:var(--s2);border:1px solid var(--border);
+  line-height:1.8;margin-top:6px;
+}
+
+/* Loading */
+#loading{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:9998;gap:16px;transition:opacity .5s;
+}
+#loading h2{font-family:var(--head);font-size:12px;letter-spacing:4px;color:var(--accent);animation:blink 1s step-end infinite;}
+.load-bar{width:220px;height:2px;background:var(--border);}
+.load-fill{height:100%;background:var(--accent);width:0%;transition:width .3s;}
+
+/* Responsive */
+@media(max-width:900px){
+  .main{grid-template-columns:1fr;}
+  .sidebar{border-right:none;border-bottom:1px solid var(--border);}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .detail-top{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="logo-icon" style="width:52px;height:52px;font-size:24px;">🔮</div>
+  <h2>CONECTANDO AL ORACLE NODE...</h2>
+  <div class="load-bar"><div class="load-fill" id="load-fill"></div></div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🔮</div>
+    <div class="logo-text">
+      <h1>ASPR ORACLE NODE</h1>
+      <p id="hdr-version">v2.1 · ramigardner · aspr-oracle-network</p>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-stat">
+      <div class="val" id="hdr-cycle">—</div>
+      <div class="lbl">Ciclo</div>
+    </div>
+    <div class="hdr-stat">
+      <div class="val" id="hdr-blocks">—</div>
+      <div class="lbl">Bloques</div>
+    </div>
+    <div class="hdr-stat">
+      <div class="val" id="hdr-uptime">—</div>
+      <div class="lbl">Uptime</div>
+    </div>
+    <div class="pill" id="status-pill">⬡ ONLINE</div>
+  </div>
+</header>
+
+<!-- METRICS -->
+<div class="metrics">
+  <div class="metric">
+    <div class="val" id="m-devices">—</div>
+    <div class="lbl">Dispositivos</div>
+    <div class="sub" id="m-online">— online</div>
+  </div>
+  <div class="metric">
+    <div class="val" id="m-karma">—</div>
+    <div class="lbl">Karma promedio</div>
+    <div class="sub">Red local</div>
+  </div>
+  <div class="metric">
+    <div class="val" id="m-vault">—</div>
+    <div class="lbl">Vault</div>
+    <div class="sub" id="m-entries">— entradas</div>
+  </div>
+  <div class="metric">
+    <div class="val" id="m-crisis" style="color:var(--warn)">—</div>
+    <div class="lbl">Crisis de red</div>
+    <div class="sub" id="m-rec">— recuperaciones</div>
+  </div>
+  <div class="metric">
+    <div class="val" id="m-interval">—</div>
+    <div class="lbl">Intervalo obs.</div>
+    <div class="sub">segundos</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <div class="sb-section" style="flex:1;">
+      <div class="sb-title">🖥 Dispositivos</div>
+      <div id="device-list"></div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">🔗 LocIVault Chain</div>
+      <div class="kv"><span class="kv-k">bloques</span><span class="kv-v accent" id="c-blocks">—</span></div>
+      <div class="kv"><span class="kv-k">integridad</span><span class="kv-v ok" id="c-integrity">—</span></div>
+      <div class="kv"><span class="kv-k">tip hash</span><span class="kv-v" id="c-tip" style="font-size:9px;">—</span></div>
+      <div class="kv"><span class="kv-k">peer snap</span><span class="kv-v" id="c-snap" style="font-size:9px;">—</span></div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">🔑 Fingerprint Ed25519</div>
+      <div class="fp-box" id="fp-box">cargando...</div>
+    </div>
+
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- Detail top -->
+    <div class="detail-top">
+
+      <!-- Karma ring -->
+      <div class="det-card">
+        <div class="det-title">⬡ Karma del dispositivo</div>
+        <div class="ring-wrap">
+          <div class="ring-container">
+            <svg class="ring-svg" width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="var(--border)" stroke-width="8"/>
+              <circle id="karma-ring" cx="50" cy="50" r="42" fill="none"
+                stroke="var(--accent)" stroke-width="8"
+                stroke-linecap="round"
+                stroke-dasharray="264 264"
+                stroke-dashoffset="264"
+                transform="rotate(-90 50 50)"
+                style="transition:stroke-dashoffset .8s ease,stroke .4s;"/>
+            </svg>
+            <span class="ring-val" id="ring-val">—</span>
+          </div>
+          <div class="ring-name" id="ring-name">Seleccioná un dispositivo</div>
+        </div>
+      </div>
+
+      <!-- Signal -->
+      <div class="det-card">
+        <div class="det-title">📡 Señal en tiempo real</div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:4px;">
+          <div>
+            <div class="sig-lbl">LATENCIA</div>
+            <div class="sig-val" style="color:var(--green);" id="d-lat">— ms</div>
+          </div>
+          <div>
+            <div class="sig-lbl">PÉRDIDA</div>
+            <div class="sig-val" style="color:var(--warn);" id="d-loss">— %</div>
+          </div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--muted);" id="d-ip">IP: —</div>
+        </div>
+      </div>
+
+      <!-- Components -->
+      <div class="det-card">
+        <div class="det-title">⚡ Componentes Karma</div>
+        <div id="comp-list">
+          <div style="color:var(--muted);font-size:12px;">Seleccioná un dispositivo</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Chart -->
+    <div class="chart-wrap">
+      <div class="chart-title">📈 Historial de Karma</div>
+      <canvas id="karma-canvas" height="90"></canvas>
+    </div>
+
+    <!-- Log -->
+    <div class="log-wrap">
+      <div class="log-title">📋 Log del sistema</div>
+      <div class="log-list" id="log-list">
+        <div class="log-entry"><span class="log-t">--:--:--</span><span class="log-msg">Esperando datos...</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const BASE = 'https://aspr-oracle-network.tail2e4caf.ts.net';
+let state = null;
+let selectedDid = null;
+
+// Loading bar
+let pct = 0;
+const fill = document.getElementById('load-fill');
+const loadInt = setInterval(()=>{ pct = Math.min(pct+10,88); fill.style.width=pct+'%'; },150);
+
+// Fetch
+async function api(path){
+  const r = await fetch(BASE+path,{
+    headers:{'Accept':'application/json'},
+    mode:'cors'
+  });
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+
+function uptime(s){
+  const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
+  if(h>0) return `${h}h ${m}m`;
+  if(m>0) return `${m}m ${sec}s`;
+  return `${sec}s`;
+}
+
+function kcolor(k){
+  if(k>=.75) return 'var(--green)';
+  if(k>=.50) return 'var(--warn)';
+  return 'var(--danger)';
+}
+
+function setRing(k){
+  const circ=264;
+  document.getElementById('karma-ring').style.strokeDashoffset = k!=null ? circ-(k*circ) : circ;
+  document.getElementById('karma-ring').style.stroke = k!=null ? kcolor(k) : 'var(--border)';
+  document.getElementById('ring-val').textContent = k!=null ? k.toFixed(3) : '—';
+  document.getElementById('ring-val').style.color = k!=null ? kcolor(k) : 'var(--muted)';
+}
+
+function renderDevices(){
+  const list = document.getElementById('device-list');
+  list.innerHTML='';
+  if(!state?.devices) return;
+  const devs = Object.entries(state.devices).sort((a,b)=>b[1].karma-a[1].karma);
+  devs.forEach(([did,d])=>{
+    const kc = d.karma>=.75?'':d.karma>=.5?' warn':' bad';
+    const pct = Math.round((d.karma||0)*100);
+    const el = document.createElement('div');
+    el.className=`device${d.online?'':' offline'}${selectedDid===did?' active':''}`;
+    el.dataset.did=did;
+    el.innerHTML=`
+      <div class="d-row">
+        <div class="d-name"><span class="dot${d.online?'':' off'}"></span>${d.name||did}</div>
+        <div class="d-karma${kc}">${(d.karma||0).toFixed(3)}</div>
+      </div>
+      <div class="d-ip">${d.ip||'—'}</div>
+      <div class="d-bar"><div class="d-bar-fill" style="width:${pct}%;background:${kcolor(d.karma)};"></div></div>
+    `;
+    el.addEventListener('click',()=>{ selectedDid=did; renderAll(); });
+    list.appendChild(el);
+  });
+}
+
+function renderDetail(){
+  if(!state||!selectedDid||!state.devices?.[selectedDid]){
+    setRing(null);
+    return;
+  }
+  const d = state.devices[selectedDid];
+  setRing(d.karma);
+  document.getElementById('ring-name').textContent = d.name||selectedDid;
+  document.getElementById('d-lat').textContent = d.latency!=null ? d.latency.toFixed(1)+' ms' : '— ms';
+  document.getElementById('d-lat').style.color = d.latency<100?'var(--green)':d.latency<300?'var(--warn)':'var(--danger)';
+  document.getElementById('d-loss').textContent = d.loss!=null ? d.loss.toFixed(0)+' %' : '— %';
+  document.getElementById('d-loss').style.color = d.loss<10?'var(--green)':d.loss<50?'var(--warn)':'var(--danger)';
+  document.getElementById('d-ip').textContent = 'IP: '+(d.ip||'—');
+
+  const names={memory:'Memoria',cycles:'Ciclos',anchor:'Anclaje',efficiency:'Eficiencia',correction:'Corrección'};
+  const weights={memory:'.30',cycles:'.25',anchor:'.20',efficiency:'.15',correction:'.10'};
+  const cl = document.getElementById('comp-list');
+  cl.innerHTML='';
+  if(d.components){
+    Object.entries(d.components).forEach(([k,v])=>{
+      const pct=Math.round((v||0)*100);
+      cl.innerHTML+=`
+        <div class="comp">
+          <div class="comp-lbl">${names[k]||k} <span style="font-size:9px;color:var(--muted);">(×${weights[k]||'?'})</span></div>
+          <div class="comp-track"><div class="comp-fill" style="width:${pct}%;background:${kcolor(v)};"></div></div>
+          <div class="comp-val">${(v||0).toFixed(3)}</div>
+        </div>`;
+    });
+  } else {
+    cl.innerHTML='<div style="color:var(--muted);font-size:11px;">Sin datos de componentes</div>';
+  }
+
+  renderChart(d.history||[]);
+}
+
+function renderChart(history){
+  const canvas = document.getElementById('karma-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * devicePixelRatio;
+  canvas.height = 90 * devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const W=canvas.offsetWidth, H=90;
+  ctx.clearRect(0,0,W,H);
+
+  if(!history||history.length<2){
+    ctx.fillStyle='rgba(58,96,112,.6)';
+    ctx.font='11px Share Tech Mono';
+    ctx.fillText('Sin historial suficiente',12,46);
+    return;
+  }
+  const pts = history.slice(-60);
+  const stepX = W/(pts.length-1);
+
+  const grad = ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'rgba(0,229,255,.2)');
+  grad.addColorStop(1,'rgba(0,229,255,0)');
+
+  ctx.beginPath();
+  pts.forEach((p,i)=>{
+    const x=i*stepX, y=H-(p.kf||0)*H*.88-4;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.lineTo((pts.length-1)*stepX,H);
+  ctx.lineTo(0,H);
+  ctx.closePath();
+  ctx.fillStyle=grad;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.strokeStyle='rgba(0,229,255,.85)';
+  ctx.lineWidth=1.5;
+  ctx.lineJoin='round';
+  pts.forEach((p,i)=>{
+    const x=i*stepX, y=H-(p.kf||0)*H*.88-4;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  pts.forEach((p,i)=>{
+    if(p.nc){
+      const x=i*stepX;
+      ctx.beginPath();
+      ctx.strokeStyle='rgba(255,61,90,.4)';
+      ctx.lineWidth=1;
+      ctx.setLineDash([3,3]);
+      ctx.moveTo(x,0);ctx.lineTo(x,H);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  });
+
+  [1,.75,.5,.25].forEach(v=>{
+    const y=H-v*H*.88-4;
+    ctx.fillStyle='rgba(58,96,112,.7)';
+    ctx.font='9px Share Tech Mono';
+    ctx.fillText(v.toFixed(2),4,y+3);
+  });
+}
+
+function renderMetrics(){
+  if(!state) return;
+  const devs=Object.values(state.devices||{});
+  const online=devs.filter(d=>d.online).length;
+  const karmas=devs.map(d=>d.karma||0);
+  const avg=karmas.length?karmas.reduce((a,b)=>a+b,0)/karmas.length:0;
+
+  document.getElementById('m-devices').textContent=devs.length;
+  document.getElementById('m-online').textContent=`${online} online`;
+  document.getElementById('m-karma').textContent=avg.toFixed(3);
+  document.getElementById('m-karma').style.color=kcolor(avg);
+  document.getElementById('m-vault').textContent=state.vault_ok?'✓ OK':'✗ FAIL';
+  document.getElementById('m-vault').style.color=state.vault_ok?'var(--green)':'var(--danger)';
+  document.getElementById('m-entries').textContent=(state.vault_entries||0)+' entradas';
+  const ev=state.events||{};
+  document.getElementById('m-crisis').textContent=ev.network_crisis||0;
+  document.getElementById('m-rec').textContent=(ev.recoveries||0)+' recuperaciones';
+  document.getElementById('m-interval').textContent=state.interval_seconds||'—';
+
+  document.getElementById('hdr-cycle').textContent=state.cycle||'—';
+  document.getElementById('hdr-blocks').textContent=state.vault_entries||'—';
+
+  document.getElementById('c-blocks').textContent=state.vault_entries||'—';
+  document.getElementById('c-integrity').textContent=state.vault_ok?'✓ Íntegra':'✗ Corrupta';
+  document.getElementById('c-integrity').className='kv-v '+(state.vault_ok?'ok':'warn');
+
+  const ps=state.peer_snapshot;
+  if(ps){
+    document.getElementById('c-snap').textContent=`${ps.total_blocks} blqs · ${(ps.chain_tip||'').slice(0,16)}...`;
+  }
+
+  const ev2=state.events||{};
+  document.getElementById('ev-crisis'  )&&(document.getElementById('ev-crisis').textContent=ev2.network_crisis||0);
+
+  renderLog();
+}
+
+function renderLog(){
+  const list=document.getElementById('log-list');
+  list.innerHTML='';
+  (state?.log||[]).slice(0,25).forEach(e=>{
+    list.innerHTML+=`<div class="log-entry"><span class="log-t">${e.t}</span><span class="log-msg ${e.kind||''}">${e.msg}</span></div>`;
+  });
+}
+
+function autoSelect(){
+  if(!selectedDid&&state?.devices){
+    const keys=Object.keys(state.devices);
+    if(keys.length) selectedDid=keys[0];
+  }
+}
+
+function renderAll(){
+  renderMetrics();
+  renderDevices();
+  renderDetail();
+}
+
+// Status endpoint for uptime + chain tip
+async function fetchExtras(){
+  try{
+    const st=await api('/status');
+    document.getElementById('hdr-uptime').textContent=uptime(st.uptime_seconds||0);
+    document.getElementById('c-tip').textContent=(st.peer_snapshot?.chain_tip||'—').slice(0,20)+'...';
+  }catch(e){}
+  try{
+    const ch=await api('/chain/latest');
+    document.getElementById('c-tip').textContent=(ch.entry_hash||'—');
+  }catch(e){}
+  try{
+    const pk=await api('/public-key');
+    const fp=pk.fingerprint_sha256||'';
+    document.getElementById('fp-box').textContent=fp?fp.match(/.{1,16}/g).join(' '):'—';
+  }catch(e){}
+}
+
+// Main loop
+async function loop(){
+  try{
+    const data=await api('/api/state');
+    state=data;
+    clearInterval(loadInt);
+    fill.style.width='100%';
+    setTimeout(()=>{
+      document.getElementById('loading').style.opacity=0;
+      setTimeout(()=>document.getElementById('loading').remove(),500);
+    },300);
+    autoSelect();
+    renderAll();
+    await fetchExtras();
+    document.getElementById('status-pill').textContent='⬡ ONLINE';
+    document.getElementById('status-pill').className='pill';
+  }catch(e){
+    document.getElementById('status-pill').textContent='⬡ OFFLINE';
+    document.getElementById('status-pill').className='pill offline';
+  }
+}
+
+loop();
+setInterval(loop,4000);
+setInterval(fetchExtras,15000);
+</script>
+</body>
+</html>

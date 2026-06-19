@@ -1,0 +1,24 @@
+# Vault local — datos de producción privados, no subir al repo público
+aspr_vault/
+data/chain.json
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Entornos virtuales
+venv/
+env/
+.env
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db

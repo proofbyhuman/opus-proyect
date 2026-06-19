@@ -1,0 +1,21 @@
+2026-04-28 20:21:21,775 [ASPR-LEGAL] INFO Claves Ed25519 cargadas desde disco
+2026-04-28 20:21:21,789 [ASPR-LEGAL] INFO LegalVault iniciado: test_legal_vault\legal_chain.jsonl | bloques en memoria: 0
+2026-04-28 20:21:21,789 [ASPR-LEGAL] INFO ASPRLegalNode iniciado | bedrock=MOCK
+2026-04-28 20:21:21,791 [ASPR-LEGAL] INFO Extrayendo texto de tmpz9kdfcam.txt
+2026-04-28 20:21:22,345 [ASPR-LEGAL] WARNING NTP no disponible — usando reloj local
+2026-04-28 20:21:22,356 [ASPR-LEGAL] INFO Bloque #0 escrito | contract_id=71429b86...
+2026-04-28 20:21:22,356 [ASPR-LEGAL] INFO Análisis completado | contract_id=71429b86... | VS=0.7125 | B — Observaciones menores
+2026-04-28 20:23:08,309 [ASPR-LEGAL] INFO Nuevas claves Ed25519 generadas
+2026-04-28 20:23:08,354 [ASPR-LEGAL] INFO LegalVault iniciado: test_legal_vault\legal_chain.jsonl | bloques en memoria: 0
+2026-04-28 20:23:08,366 [ASPR-LEGAL] INFO ASPRLegalNode iniciado | bedrock=MOCK
+2026-04-28 20:23:08,439 [ASPR-LEGAL] INFO Extrayendo texto de tmppstu2nzt.txt
+2026-04-28 20:23:08,947 [ASPR-LEGAL] WARNING NTP no disponible — usando reloj local
+2026-04-28 20:23:08,963 [ASPR-LEGAL] INFO Bloque #0 escrito | contract_id=53762ebd...
+2026-04-28 20:23:08,970 [ASPR-LEGAL] INFO Análisis completado | contract_id=53762ebd... | VS=0.7125 | B — Observaciones menores
+2026-04-28 21:20:42,388 [ASPR-LEGAL] INFO Claves Ed25519 cargadas desde disco
+2026-04-28 21:20:42,442 [ASPR-LEGAL] INFO LegalVault iniciado: test_legal_vault\legal_chain.jsonl | bloques en memoria: 0
+2026-04-28 21:20:42,450 [ASPR-LEGAL] INFO ASPRLegalNode iniciado | bedrock=MOCK
+2026-04-28 21:20:42,528 [ASPR-LEGAL] INFO Extrayendo texto de tmpkls4tvu0.txt
+2026-04-28 21:20:43,044 [ASPR-LEGAL] WARNING NTP no disponible — usando reloj local
+2026-04-28 21:20:43,063 [ASPR-LEGAL] INFO Bloque #0 escrito | contract_id=daf75fb8...
+2026-04-28 21:20:43,071 [ASPR-LEGAL] INFO Análisis completado | contract_id=daf75fb8... | VS=0.7125 | B — Observaciones menores
